@@ -1,0 +1,58 @@
+<!-- เพิ่มส่วนนี้เข้าไปใน UI หน้าเว็บเดิมของดอม (ก่อนปิด tag body) -->
+<div class="md:col-span-12 bg-gray-900 p-6 rounded-3xl border border-amber-500/30 mt-6 shadow-xl">
+    <h3 class="text-lg font-bold text-amber-500 mb-4 flex items-center gap-2">🌲 ระบบสุ่มโปเกมอนป่า (Wild Encounter)</h3>
+    
+    <div class="flex gap-4 items-end">
+        <div class="flex-grow">
+            <label class="text-[10px] text-gray-400 uppercase font-bold">เลือกตำแหน่งป่า</label>
+            <select id="area-select" class="w-full bg-gray-800 text-white p-3 rounded-xl border border-gray-700 mt-1">
+                <option value="ป่าหลังบ้าน">ป่าหลังบ้าน (Lv.2-5)</option>
+                <option value="ถนนหมายเลข 20">ถนนหมายเลข 20 (Lv.5-12)</option>
+            </select>
+        </div>
+        <button onclick="runEncounter()" class="bg-amber-500 hover:bg-amber-400 text-black font-bold px-8 py-3 rounded-xl transition">
+            🎲 ออกเดินป่า (Search)
+        </button>
+    </div>
+
+    <!-- ผลลัพธ์การสุ่มจะมาโผล่ตรงนี้ -->
+    <div id="encounter-result" class="mt-6 p-4 bg-gray-800 rounded-2xl border border-gray-700 hidden">
+        <div class="flex items-center gap-6">
+            <div id="enc-img-box" class="w-24 h-24 bg-black rounded-xl border border-gray-600 flex items-center justify-center overflow-hidden">
+                <img id="enc-img" src="" class="w-full h-full object-cover">
+            </div>
+            <div>
+                <p class="text-[10px] text-amber-500 uppercase font-bold">พบโปเกมอนป่า!</p>
+                <h4 id="enc-name" class="text-2xl font-black text-white">---</h4>
+                <p id="enc-level" class="text-sm text-gray-300 font-bold">เลเวล: --</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ฐานข้อมูลสุ่ม
+    const wildEncounters = {
+        "ป่าหลังบ้าน": [
+            { name: "ฮิโตะคาเงะ", minLvl: 2, maxLvl: 5, img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/004.png" },
+            { name: "ฟูชิกิดาเนะ", minLvl: 2, maxLvl: 5, img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/001.png" }
+        ],
+        "ถนนหมายเลข 20": [
+            { name: "เลอชองค์", minLvl: 5, maxLvl: 8, img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/0915.png" },
+            { name: "เดียร์ลิง", minLvl: 7, maxLvl: 10, img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/0585.png" }
+        ]
+    };
+
+    function runEncounter() {
+        const area = document.getElementById('area-select').value;
+        const list = wildEncounters[area];
+        const randomPokemon = list[Math.floor(Math.random() * list.length)];
+        const randomLevel = Math.floor(Math.random() * (randomPokemon.maxLvl - randomPokemon.minLvl + 1)) + randomPokemon.minLvl;
+
+        // อัปเดต UI
+        document.getElementById('encounter-result').classList.remove('hidden');
+        document.getElementById('enc-name').innerText = randomPokemon.name;
+        document.getElementById('enc-level').innerText = `เลเวล: ${randomLevel}`;
+        document.getElementById('enc-img').src = randomPokemon.img;
+    }
+</script>

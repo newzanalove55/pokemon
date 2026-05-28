@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokédex Boardgame - In-game Screenshot Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap');
+        body { font-family: 'Prompt', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-4 md:p-8 flex items-center justify-center">
+
+    <div class="w-full max-w-6xl bg-gray-800 rounded-3xl p-6 shadow-2xl border border-gray-700 grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        <div class="md:col-span-3 bg-gray-950 p-4 rounded-2xl border border-gray-800 flex flex-col justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-amber-500 tracking-wider mb-4 flex items-center gap-2">
+                    🎲 BOARDGAME <span class="text-xs bg-amber-500 text-black px-2 py-0.5 rounded-full font-bold">POKEDEX</span>
+                </h2>
+                <div class="space-y-2" id="pokedex-list">
+                    </div>
+            </div>
+            
+            <div class="mt-6 pt-4 border-t border-gray-800">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-gray-400 block">⭐ วิวัฒนาการร่าง (Evolution)</span>
+                    <span id="evo-condition" class="text-[11px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">เงื่อนไขเลเวล</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2" id="evo-buttons">
+                    </div>
+            </div>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-4">
+            
+            <div id="pokemon-card" class="border-4 border-white rounded-3xl p-4 shadow-lg text-white flex flex-col justify-between min-h-[360px]">
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span id="card-name" class="text-lg font-bold drop-shadow">ชื่อโปเกมอน</span>
+                        <div class="bg-red-600 px-2 py-1 rounded-xl text-center min-w-[55px] shadow border border-red-400">
+                            <p class="text-[9px] uppercase font-bold text-red-200 leading-none">HP</p>
+                            <p id="card-hp" class="text-base font-black leading-none mt-1">00</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-2 flex justify-center items-center h-36 shadow-inner mb-2">
+                        <img id="card-img" src="" alt="pokemon" class="max-h-full object-contain filter drop-shadow-md">
+                    </div>
+                    <div id="card-type" class="inline-block px-3 py-0.5 rounded-full text-[10px] font-bold tracking-wide mb-2 shadow">
+                        ธาตุ
+                    </div>
+                </div>
+
+                <div class="bg-black/40 rounded-xl p-3 space-y-1.5 text-xs border border-white/5">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-gray-300">⚔️ พลังโจมตี (ATK):</span>
+                        <span id="val-atk" class="font-black text-orange-400 text-sm">0</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-gray-300">🛡️ พลังป้องกัน (DEF):</span>
+                        <span id="val-def" class="font-black text-green-400 text-sm">0</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-gray-300">🏃 โบนัสเดินกระดาน (SPD):</span>
+                        <span id="val-spd" class="font-black text-cyan-400 text-sm">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-950 border border-gray-800 p-4 rounded-3xl flex flex-col justify-between flex-grow min-h-[250px]">
+                <div>
+                    <span class="text-[10px] font-bold text-amber-500 uppercase tracking-widest block mb-1">📸 Move Game Screenshot</span>
+                    <h4 id="preview-move-name" class="text-base font-bold text-white mb-2">โปรดเลือกท่าโจมตี...</h4>
+                    
+                    <div class="bg-gray-900 rounded-xl h-36 overflow-hidden flex items-center justify-center relative border border-gray-800 shadow-2xl bg-black">
+                        <img id="preview-move-img" src="https://img.imagesia.com/files/imagesia/default-battle.png" alt="In-game move art" class="w-full h-full object-cover">
+                        <div class="absolute bottom-0 left-0 right-0 bg-black/70 backdrop-blur-xs px-3 py-1 text-[10px] text-gray-200 border-t border-white/10 flex justify-between items-center">
+                            <span id="battle-log" class="font-semibold text-amber-400">Battle Mode Ready</span>
+                            <span class="text-[9px] bg-red-600 px-1.5 rounded text-white font-bold">LIVE</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-2 bg-gray-900/50 p-2 rounded-lg border border-gray-800/60">
+                    <p id="preview-move-effect" class="text-[11px] text-gray-400 leading-relaxed">*คลิกที่รายชื่อท่าโจมตีในตารางฝั่งขวา เพื่อดูสกรีนช็อตเอฟเฟกต์แบทเทิลและวิธีกดเล่นบอร์ดเกม</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="md:col-span-5 bg-gray-950 p-4 rounded-3xl border border-gray-800 flex flex-col justify-between">
+            <div>
+                <h3 class="text-xs font-bold text-amber-500 tracking-wider mb-3 flex items-center gap-1">
+                    ⚔️ ตารางการใช้ท่าต่อสู้ (คลิกเลือกท่าเพื่อแสดงภาพแบทเทิล)
+                </h3>
+                <div class="overflow-x-auto rounded-xl border border-gray-900">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="bg-gray-900 text-gray-400">
+                                <th class="p-2.5 text-center">ปลดล็อก</th>
+                                <th class="p-2.5">ชื่อท่า</th>
+                                <th class="p-2.5 text-center">ดาเมจ (Power)</th>
+                                <th class="p-2.5 text-center">เต๋าแม่นยำ</th>
+                            </tr>
+                        </thead>
+                    </table>
+                    <div class="max-h-[460px] overflow-y-auto">
+                        <table class="w-full text-left text-xs">
+                            <tbody id="move-table-body" class="divide-y divide-gray-900 text-gray-300">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="text-[10px] text-gray-400 mt-4 bg-gray-900 p-2 rounded-lg border border-gray-800 leading-relaxed">
+                🎲 <b>กติกาแบทเทิลกระดาน:</b> เลือกท่าแบทเทิล -> ดูรูปสกรีนช็อตและคำแนะนำเอฟเฟกต์ตรงกลาง -> ทอยเต๋า D20 ลุ้นผลแต้ม "เต๋าแม่นยำ" ถ้าสำเร็จทำดาเมจหักเลือดตัวหมากศัตรูได้ทันที!
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const pokemonFamilies = [
+            {
+                familyName: "สายพ่นไฟ (Charmander Line)",
+                themeColor: "linear-gradient(135deg, #f97316, #ea580c)",
+                badgeColor: "#ef4444",
+                stages: [
+                    {
+                        stageNum: 1, evoText: "ร่างเริ่มต้น", name: "ฮิโตะคาเงะ (Charmander)",
+                        hp: 12, atk: "+1", def: "+0", spd: "+1", type: "🔥 ไฟ (Fire)",
+                        img: "image_e4d853.png",
+                        moves: [
+                            { lvl: "Lv.1", name: "ข่วน (Scratch)", power: "1D6", acc: "แต้ม 4+", gameImg: "https://images.saymedia-content.com/.image/t_share/MTc0NDU3OTI0Njk4MDMwOTY0/pokemon-moves-that-changed-types.jpg", log: "Charmander used Scratch!", effect: "ใช้กรงเล็บคมพุ่งเข้าข่วนเป้าหมายตรงๆ ทำดาเมจกายภาพแรงตามเต๋า 1 ลูกบวกโบนัสโจมตี" },
+                            { lvl: "Lv.1", name: "ขู่ (Growl)", power: "ลดสเตตัส", acc: "แต้ม 5+", gameImg: "https://i.ytimg.com/vi/6tAIs6Xatb4/maxresdefault.jpg", log: "Charmander used Growl!", effect: "ส่งเสียงคำรามข่มขวัญอย่างรุนแรง ทำให้โปเกมอนศัตรูติดดีบัฟ พลังโจมตี (ATK) ลดลง 1 แต้มในเทิร์นถัดไป" },
+                            { lvl: "Lv.9", name: "ประกายไฟ (Ember)", power: "1D6 + 2", acc: "แต้ม 6+", gameImg: "https://i.ytimg.com/vi/2XnEicbOmsQ/maxresdefault.jpg", log: "Charmander used Ember!", effect: "พ่นประกายไฟระเบิดขนาดเล็กเข้าใส่เป้าหมาย สร้างความเสียหายธาตุไฟและแผดเผาเกราะ" }
+                        ]
+                    },
+                    {
+                        stageNum: 2, evoText: "วิวัฒนาการที่ Lv.16", name: "ลิซาร์โดะ (Charmeleon)",
+                        hp: 24, atk: "+2", def: "+1", spd: "+2", type: "🔥 ไฟ (Fire)",
+                        img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/005.png",
+                        moves: [
+                            { lvl: "ร่าง 2", name: "ข่วนรัว (Fury Swipes)", power: "2D6", acc: "แต้ม 5+", gameImg: "https://i.ytimg.com/vi/M7Y8YF5wIec/maxresdefault.jpg", log: "Charmeleon used Fury Swipes!", effect: "ใช้กรงเล็บสับโจมตีรัวใส่เป้าหมาย ทอยเต๋า D6 สองลูกเพื่อคำนวณพลังทำลายสะสมทางกายภาพ" },
+                            { lvl: "Lv.24", name: "พ่นไฟ (Flamethrower)", power: "2D6 + 3", acc: "แต้ม 7+", gameImg: "https://i.ytimg.com/vi/0zCIsrWhWNo/maxresdefault.jpg", log: "Charmeleon used Flamethrower!", effect: "ปลดปล่อยเสาเพลิงยักษ์ความร้อนสูงเผาผลาญศัตรูทั้งช่องตาราง ดาเมจธาตุไฟรุนแรงมาก" }
+                        ]
+                    },
+                    {
+                        stageNum: 3, evoText: "วิวัฒนาการที่ Lv.36", name: "ลิซาร์ดอน (Charizard)",
+                        hp: 40, atk: "+4", def: "+3", spd: "+3", type: "🔥 ไฟ / บิน (Fire/Flying)",
+                        img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/006.png",
+                        moves: [
+                            { lvl: "ร่าง 3", name: "ปีกโจมตี (Wing Attack)", power: "2D8", acc: "แต้ม 4+", gameImg: "https://i.ytimg.com/vi/vun3w86PzQ4/maxresdefault.jpg", log: "Charizard used Wing Attack!", effect: "กางปีกเหล็กพุ่งเข้าชนจากฟากฟ้า ดาเมจกายภาพหนักหน่วงและมีความแม่นยำสูง" },
+                            { lvl: "Lv.55", name: "ระเบิดเพลิง (Fire Blast)", power: "3D6 + 5", acc: "แต้ม 9+", gameImg: "https://i.ytimg.com/vi/K8r7AAtM3Wc/maxresdefault.jpg", log: "Charizard used Fire Blast!", effect: "มหาเวทเพลิงรูปตัวอักษร 大 ระเบิดทำลายล้างทุกสิ่ง ทอยเต๋า D6 สามลูกบวกโบนัสโหดที่สุดในเกม" }
+                        ]
+                    }
+                ]
+            },
+            {
+                familyName: "สายไดโนเสาร์พืช (Bulbasaur Line)",
+                themeColor: "linear-gradient(135deg, #10b981, #059669)",
+                badgeColor: "#047857",
+                stages: [
+                    {
+                        stageNum: 1, evoText: "ร่างเริ่มต้น", name: "ฟูชิกิดาเนะ (Bulbasaur)",
+                        hp: 14, atk: "+0", def: "+2", spd: "+0", type: "🌿 พืช / พิษ (Grass)",
+                        img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/001.png",
+                        moves: [
+                            { lvl: "Lv.1", name: "ชน (Tackle)", power: "1D6", acc: "แต้ม 3+", gameImg: "https://i.ytimg.com/vi/p8L3n9rQ0-E/maxresdefault.jpg", log: "Bulbasaur used Tackle!", effect: "ใช้ร่างกายพุ่งกระแทกตรงๆ เป็นท่ามาตรฐานที่เล็งเป้าหมายง่ายและโอกาสพลาดน้อยที่สุด" },
+                            { lvl: "Lv.7", name: "เมล็ดสูบเลือด (Leech Seed)", power: "ดูดเลือด 2", acc: "แต้ม 6+", gameImg: "https://i.ytimg.com/vi/EbyYscwGIn8/maxresdefault.jpg", log: "Bulbasaur used Leech Seed!", effect: "ยิงเมล็ดกาฝากไปฝังที่ตัวศัตรู ดูดพลังชีวิต 2 หน่วยกลับมาฟื้นฟู HP ให้ตัวเองทุกต้นเทิร์น" },
+                            { lvl: "Lv.13", name: "แส้เถาวัลย์ (Vine Whip)", power: "1D6 + 2", acc: "แต้ม 5+", gameImg: "https://i.ytimg.com/vi/kPAt-XF-o1U/maxresdefault.jpg", log: "Bulbasaur used Vine Whip!", effect: "ยืดแส้เถาวัลย์คู่ออกมาสะบัดฟาดใส่ศัตรูอย่างรุนแรง สร้างความเสียหายธาตุพืชหักล้างพลังป้องกัน" }
+                        ]
+                    },
+                    {
+                        stageNum: 2, evoText: "วิวัฒนาการที่ Lv.16", name: "ฟูชิกิโซ (Ivysaur)",
+                        hp: 28, atk: "+1", def: "+3", spd: "+1", type: "🌿 พืช / พิษ (Grass)",
+                        img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/002.png",
+                        moves: [
+                            { lvl: "ร่าง 2", name: "ผงพิษ (Poison Powder)", power: "พิษเทิร์นละ 2", acc: "แต้ม 6+", gameImg: "https://i.ytimg.com/vi/H7R8w_w-oJw/maxresdefault.jpg", log: "Ivysaur used Poison Powder!", effect: "ปล่อยสปอร์ผงพิษลอยฟุ้ง ศัตรูที่ติดสถานะพิษจะเสียเลือดลดทีละ 2 หน่วยแบบถาวรจนจบการต่อสู้" },
+                            { lvl: "Lv.22", name: "ใบมีดคม (Razor Leaf)", power: "2D6 + 2", acc: "แต้ม 5+", gameImg: "https://i.ytimg.com/vi/p_NlT5X5B_0/maxresdefault.jpg", log: "Ivysaur used Razor Leaf!", effect: "สลัดใบเลี้ยงที่มีความคมกริบประดุจมีดบินออกไปตัดเฉือนร่างเป้าหมายอย่างต่อเนื่อง" }
+                        ]
+                    },
+                    {
+                        stageNum: 3, evoText: "วิวัฒนาการที่ Lv.36", name: "ฟูชิกิบานะ (Venusaur)",
+                        hp: 45, atk: "+3", def: "+5", spd: "+2", type: "🌿 พืช / พิษ (Grass)",
+                        img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/003.png",
+                        moves: [
+                            { lvl: "ร่าง 3", name: "ผงนิทรา (Sleep Powder)", power: "สลบ 1 เทิร์น", acc: "แต้ม 7+", gameImg: "https://i.ytimg.com/vi/O72iXv8yFks/maxresdefault.jpg", log: "Venusaur used Sleep Powder!", effect: "พ่นผงนิทราวิเศษ หากทอยเต๋าสำเร็จ ศัตรูจะหลับใหลและถูกข้ามการเล่นกระดานไป 1 เทิร์นทันที" },
+                            { lvl: "Lv.50", name: "โซลาร์บีม (Solar Beam)", power: "3D6 + 6", acc: "แต้ม 8+", gameImg: "https://i.ytimg.com/vi/y8lXF6wE_hM/maxresdefault.jpg", log: "Venusaur used Solar Beam!", effect: "ชาร์จแสงอาทิตย์เข้มข้นแล้วปลดปล่อยเป็นปืนแสงทำลายล้างความร้อนสูง ยิงทะลุกระดานไม่สนพลังป้อง!" }
+                        ]
+                    }
+                ]
+            },
+            {
+                familyName: "สายเต่านินจา (Squirtle Line)",
+                themeColor: "linear-gradient(135deg, #3b82f6, #2563eb)",
+                badgeColor: "#1d4ed8",
+                stages: [
+                    {
+                        stageNum: 1, evoText: "ร่างเริ่มต้น", name: "เซนิเกมะ (Squirtle)",
+                        hp: 13, atk: "+0", def: "+3", spd: "+0", type: "💧 น้ำ (Water)",
+                        img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/007.png",
+                        moves: [
+                            { lvl: "Lv.1", name: "ชน (Tackle)", power: "1D6", acc: "แต้ม 3+", gameImg: "https://i.ytimg.com/vi/vS88m9-E1U8/maxresdefault.jpg", log: "Squirtle used Tackle!", effect: "พุ่งกระแทกชนเป้าหมายตรงๆ สร้างความเสียหายกายภาพแบบมาตรฐานบอร์ดเกม" },
+                            { lvl: "Lv.8", name: "หดหัวเพิ่มเกราะ", power: "DEF +2", acc: "แต้ม 4+", gameImg: "https://i.ytimg.com/vi/1_M0e4H5EwI/maxresdefault.jpg", log: "Squirtle used Withdraw!", effect: "หดหัวเข้ากระดองหิน เพิ่มแต้มโบนัสป้องกัน (DEF) บวกถาวรตลอดการแบทเทิลแมตช์นี้" },
+                            { lvl: "Lv.15", name: "ปืนฉีดน้ำ (Water Gun)", power: "1D6 + 2", acc: "แต้ม 5+", gameImg: "https://i.ytimg.com/vi/72HhWp2k-y8/maxresdefault.jpg", log: "Squirtle used Water Gun!", effect: "พ่นกระสุนน้ำแรงดันสูงออกจากปากสกัดกั้นทางเดินกระดานและทำความเสียหายธาตุน้ำ" }
+                        ]
+                    },
+                    {
+                        stageNum: 2, evoText: "วิวัฒนาการที่ Lv.16", name: "คาเมล (Wartortle)",
+                        hp: 26, atk: "+1", def: "+4", spd: "+1", type: "💧 น้ำ (Water)",
+                        img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/008.png",
+                        moves: [
+                            { lvl: "ร่าง 2", name: "กัด (Bite)", power: "1D8 + 1", acc: "แต้ม 4+", gameImg: "https://i.ytimg.com/vi/aCgXvj2xZgM/maxresdefault.jpg", log: "Wartortle used Bite!", effect: "ใช้เขี้ยวคมขบกัดศัตรูอย่างรุนแรง มีโอกาสทำให้เป้าหมายชะงักและถอยหลัง 1 ช่องบนกระดาน" },
+                            { lvl: "Lv.24", name: "คลื่นน้ำ (Water Pulse)", power: "2D6 + 2", acc: "แต้ม 5+", gameImg: "https://i.ytimg.com/vi/Y8lXk8A_8_4/maxresdefault.jpg", log: "Wartortle used Water Pulse!", effect: "ปล่อยวงแหวนคลื่นน้ำกระแทกอัดร่างเป้าหมาย ดาเมจสั่นสะเทือนขยายวงกว้างไปโดนช่องข้างๆ ด้วย" }
+                        ]
+                    },
+                    {
+                        stageNum: 3, evoText: "คะเม็กซ์ (Blastoise)",
+                        hp: 42, atk: "+3", def: "+6", spd: "+2", type: "💧 น้ำ (Water)",
+                        img: "https://assets.pokemon.com/assets/cms2/img/pokedex/full/009.png",
+                        moves: [
+                            { lvl: "ร่าง 3", name: "ไฮโดรปั๊มป์ (Hydro Pump)", power: "3D6 + 4", acc: "แต้ม 7+", gameImg: "https://i.ytimg.com/vi/4_x7jM7LpBc/maxresdefault.jpg", log: "Blastoise used Hydro Pump!", effect: "กระบอกปืนใหญ่คู่ที่หลังระเบิดแรงดันน้ำมหาศาลเข้าถล่มช่องแบทเทิล ดาเมจขั้นสูงสุดของสายน้ำ" },
+                            { lvl: "Lv.52", name: "หัวโหม่งทะลวง (Skull Bash)", power: "2D10 + 3", acc: "แต้ม 6+", gameImg: "https://i.ytimg.com/vi/X8w7L3M_x_g/maxresdefault.jpg", log: "Blastoise used Skull Bash!", effect: "รวบรวมพลังไว้ที่หัวแล้วพุ่งโหม่งกระแทกศัตรูอย่างรุนแรงจนโล่และเกราะแตกกระจัดกระจาย" }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let currentFamilyIndex = 0;
+        let currentStageIndex = 0;
+
+        function renderFamilyList() {
+            const listContainer = document.getElementById('pokedex-list');
+            listContainer.innerHTML = "";
+
+            pokemonFamilies.forEach((fam, index) => {
+                const isSelected = index === currentFamilyIndex;
+                listContainer.innerHTML += `
+                    <button onclick="changeFamily(${index})" class="w-full text-left bg-gray-900 hover:bg-gray-800 border ${isSelected ? 'border-amber-500' : 'border-gray-800'} px-3 py-2 rounded-xl flex flex-col transition">
+                        <span class="text-sm font-semibold text-gray-200">${fam.familyName}</span>
+                        <span class="text-[10px] text-gray-500">ร่างหลัก: ${fam.stages[0].name.split(' ')[0]}</span>
+                    </button>
+                `;
+            });
+        }
+
+        function changeFamily(index) {
+            currentFamilyIndex = index;
+            currentStageIndex = 0; 
+            renderFamilyList();
+            updateDisplay();
+        }
+
+        function updateEvoButtons() {
+            const evoContainer = document.getElementById('evo-buttons');
+            evoContainer.innerHTML = "";
+            
+            for(let i = 0; i < 3; i++) {
+                const isCurrentStage = i === currentStageIndex;
+                evoContainer.innerHTML += `
+                    <button onclick="changeStage(${i})" class="text-xs font-bold py-2 rounded-xl transition ${isCurrentStage ? 'bg-amber-500 text-black shadow-md' : 'bg-gray-900 text-gray-400 hover:bg-gray-800 border border-gray-800'}">
+                        ร่าง ${i+1}
+                    </button>
+                `;
+            }
+        }
+
+        function changeStage(stageIndex) {
+            currentStageIndex = stageIndex;
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const fam = pokemonFamilies[currentFamilyIndex];
+            const p = fam.stages[currentStageIndex];
+
+            document.getElementById('card-name').innerText = p.name;
+            document.getElementById('card-hp').innerText = p.hp;
+            document.getElementById('card-img').src = p.img;
+            document.getElementById('card-type').innerText = p.type;
+            document.getElementById('evo-condition').innerText = p.evoText;
+
+            document.getElementById('val-atk').innerText = p.atk;
+            document.getElementById('val-def').innerText = p.def;
+            document.getElementById('val-spd').innerText = p.spd;
+
+            const card = document.getElementById('pokemon-card');
+            card.style.background = fam.themeColor;
+            const badge = document.getElementById('card-type');
+            badge.style.backgroundColor = fam.badgeColor;
+
+            // รีเซ็ตหน้าต่างสกรีนช็อตเมื่อสลับร่างตัวละคร
+            document.getElementById('preview-move-name').innerText = "โปรดเลือกท่าโจมตี...";
+            document.getElementById('preview-move-img').src = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&q=80"; // วอลเปเปอร์แนวแอบสแตรกต์โหมดสแตนด์บาย
+            document.getElementById('battle-log').innerText = "Battle Mode Ready";
+            document.getElementById('preview-move-effect').innerText = "คลิกที่รายชื่อท่าโจมตีในตารางเพื่อดึงภาพอาร์ตเวิร์กของท่าและเงื่อนไขการทอยเต๋า";
+
+            const tableBody = document.getElementById('move-table-body');
+            tableBody.innerHTML = "";
+            p.moves.forEach((move, mIndex) => {
+                tableBody.innerHTML += `
+                    <tr onclick="selectMove(${mIndex})" class="hover:bg-gray-900 cursor-pointer transition border-b border-gray-900/60 select-none">
+                        <td class="p-2.5 text-center font-bold text-amber-500 w-16">${move.lvl}</td>
+                        <td class="p-2.5 font-semibold text-gray-100">${move.name}</td>
+                        <td class="p-2.5 text-center font-bold text-red-400 w-24">${move.power}</td>
+                        <td class="p-2.5 text-center font-semibold text-cyan-400 w-24">${move.acc}</td>
+                    </tr>
+                `;
+            });
+
+            updateEvoButtons();
+        }
+
+        // ระบบสลับภาพเป็นฉาก Screenshot ของจริงจากตัวเกมแบทเทิล (คมชัด เสถียร ไม่โหลดเออร์เรอร์)
+        function selectMove(moveIndex) {
+            const fam = pokemonFamilies[currentFamilyIndex];
+            const p = fam.stages[currentStageIndex];
+            const move = p.moves[moveIndex];
+
+            document.getElementById('preview-move-name').innerText = `⚔️ ${move.name} (${move.power})`;
+            document.getElementById('preview-move-img').src = move.gameImg;
+            document.getElementById('battle-log').innerText = move.log;
+            document.getElementById('preview-move-effect').innerText = move.effect;
+        }
+
+        renderFamilyList();
+        updateDisplay();
+    </script>
+</body>
+</html>

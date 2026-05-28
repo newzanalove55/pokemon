@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Western Legend x Pokémon Gen 1 Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap');
+        body { font-family: 'Prompt', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <div class="text-center border-b-4 border-red-600 pb-4 mb-6">
+            <h1 class="text-3xl font-bold text-red-500 tracking-wide">🔴 KANTO BOARD GUIDE</h1>
+            <p class="text-gray-400 text-sm mt-1">คัมภีร์ข้อมูลยิม เควส และจุดเซฟ สำหรับวางแผนกลยุทธ์บนโต๊ะเกม</p>
+        </div>
+
+        <div class="bg-gray-800 p-4 rounded-lg border border-gray-750 mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+            <div class="w-full md:w-72">
+                <input type="number" id="searchBox" oninput="searchSlot()" placeholder="🔍 พิมพ์หมายเลขช่องเพื่อค้นหา..." 
+                       class="w-full bg-gray-900 border border-gray-700 rounded px-4 py-2 text-sm text-gray-200 focus:outline-none focus:border-red-500">
+            </div>
+            <div class="flex flex-wrap gap-2 w-full md:w-auto justify-end">
+                <button onclick="filterType('all')" class="px-3 py-1.5 text-xs font-semibold rounded bg-gray-750 hover:bg-gray-700 transition">ทั้งหมด</button>
+                <button onclick="filterType('gym')" class="px-3 py-1.5 text-xs font-semibold rounded bg-red-900/80 text-red-200 hover:bg-red-900 transition">🏆 ยิมลีดเดอร์</button>
+                <button onclick="filterType('quest')" class="px-3 py-1.5 text-xs font-semibold rounded bg-yellow-600/80 text-yellow-100 hover:bg-yellow-600 transition">📜 เควสย่อย</button>
+                <button onclick="filterType('center')" class="px-3 py-1.5 text-xs font-semibold rounded bg-blue-900/80 text-blue-200 hover:bg-blue-900 transition">🏥 เซนเตอร์/ช้อป</button>
+                <button onclick="filterType('wild')" class="px-3 py-1.5 text-xs font-semibold rounded bg-green-900/80 text-green-200 hover:bg-green-900 transition">🌿 โปเกมอนป่า</button>
+            </div>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg shadow-xl overflow-hidden border border-gray-700">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-700 text-gray-300 uppercase text-xs tracking-wider border-b border-gray-600">
+                        <th class="py-3 px-4 w-20 text-center">ช่อง</th>
+                        <th class="py-3 px-4 w-32">ประเภท</th>
+                        <th class="py-3 px-6">รายละเอียดพื้นที่ / ศัตรูที่เจอ / เนื้อเรื่อง</th>
+                        <th class="py-3 px-4 w-28 text-right">รางวัลสุทธิ</th>
+                    </tr>
+                </thead>
+                <tbody id="slotTableBody" class="divide-y divide-gray-700 text-sm">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 1. คลังข้อมูลดิบ 130 ช่อง (คุณสามารถเพิ่มไอเทมย่อยๆ ลงไปในนี้ให้ครบ 130 ช่องได้เลยครับ)
+        const slotData = [
+            { id: 4, type: "quest", typeTxt: "📜 เควสย่อย", desc: "พาน้องกลับบ้าน: ช่วยเด็กตามหาโครัตตาที่หลงทาง (ต้องทอยเต๋า D20 ให้ได้ 8 ขึ้นไป)", reward: "+30 Exp, ยา Potion" },
+            { id: 7, type: "wild", typeTxt: "🌿 โปเกมอนป่า", desc: "ฐานทัพย่อยเก่า: เจอสมุนแก๊งร็อคเก็ตเลเวล 4 ดักโจมตี", reward: "+60 Exp, $100" },
+            { id: 9, type: "center", typeTxt: "🏥 เซนเตอร์+ช้อป", desc: "เมืองชุมทางหลักใจกลางแผนที่: จุดพักรักษาฟรีและเลือกซื้อไอเทมฟื้นพลัง", reward: "-" },
+            { id: 11, type: "wild", typeTxt: "🌿 โปเกมอนป่า", desc: "รังบอสเวหา: พบนกยักษ์ป่าดุร้ายเลเวล 5 ชนะเพื่อสิทธิ์จับเข้าทีม", reward: "+100 Exp" },
+            { id: 16, type: "gym", typeTxt: "🏆 ยิม 1 (หิน)", desc: "เมืองอิกิชิซึเบะ: ท้าสู้หัวหน้ายิมหิน โปเกมอน อิกิชิซึเบะ Lv.12 และ อิวาค Lv.14", reward: "$1,000, เหรียญตราหิน" },
+            { id: 18, type: "center", typeTxt: "🏥 เซนเตอร์+ช้อป", desc: "จุดเซฟท้ายเมืองยิม 1: แวะฟื้นพลังทีมสะบักสะบอมก่อนเริ่มเดินทางข้ามโซน", reward: "-" },
+            { id: 20, type: "wild", typeTxt: "🌿 โปเกมอนป่า", desc: "ถนนหมายเลข 20: จุดซุ่มโจมตีของแก๊งร็อคเก็ต (เป้าหมายของเควสประภาคารช่อง 28)", reward: "+60 Exp" },
+            { id: 26, type: "gym", typeTxt: "🏆 ยิม 2 (น้ำ)", desc: "เมืองท่าเรือชายฝั่ง: ท้าสู้ยิมน้ำ ปลดล็อกสิทธิ์ใช้ท่าว่ายน้ำ (Surf) นอกฉากต่อสู้", reward: "$1,500, เหรียญตราน้ำ" },
+            { id: 28, type: "quest", typeTxt: "📜 เควสย่อย", desc: "ประภาคารริมทะเล: NPC สั่งให้เดินทางข้ามทางปะขาวไปถล่มรังแก๊งร็อคเก็ตที่ช่อง 20", reward: "+100 Exp" },
+            { id: 29, type: "quest", typeTxt: "📜 เกาะลับ", desc: "พื้นที่ปิดทางน้ำ: ต้องใช้โปเกมอนน้ำและมีท่าว่ายน้ำถึงจะข้ามมาได้ มีมอนสเตอร์แร่แรร์ซ่อนอยู่", reward: "ไอเทมลับระดับสูง" },
+            { id: 78, type: "gym", typeTxt: "🏆 ยิม 5 (พิษ)", desc: "หุบเขาคริสตัลม่วง: ท้าสู้ยิมพิษสุดแสบ ระวังสถานะติดพิษลดเลือดหลังแบทเทิล", reward: "$3,000, เหรียญตราพิษ" },
+            { id: 86, type: "gym", typeTxt: "🏆 ยิม 6 (พลังจิต)", desc: "หมู่บ้านหิมะภาพลวงตา: ท้าสู้ยิมพลังจิตยุคทอง แนะนำให้ใช้ตัวเลือกแก้ทางให้ดี", reward: "$3,500, เหรียญตราจิต" },
+            { id: 91, type: "gym", typeTxt: "🏆 ยิม 7 (ไฟ)", desc: "สมรภูมิปากปล่องภูเขาไฟ: ด่านทางบีบไฟลุกท่วม ท้าสู้ยิมไฟดาเมจ Burn รุนแรง", reward: "$4,000, เหรียญตราไฟ" },
+            { id: 118, type: "gym", typeTxt: "🏆 ยิม 8 (ดิน)", desc: "ยอดเขาแผ่นดินถล่ม: ยิมสุดท้ายบนจุดสูงสุดของเกาะ บอสใช้ท่าแผ่นดินไหวรุนแรง", reward: "$5,000, เหรียญตราดิน" }
+        ];
+
+        // 2. ฟังก์ชันเรนเดอร์สร้างตารางจากข้อมูลดิบ
+        function renderTable(data) {
+            const tableBody = document.getElementById("slotTableBody");
+            tableBody.innerHTML = ""; // เคลียร์ตารางเดิม
+
+            data.forEach(slot => {
+                // กำหนดสีของป้ายประเภท (Badge) เพื่อความสวยงามแยกตา
+                let badgeColor = "bg-gray-700 text-gray-200";
+                if(slot.type === "gym") badgeColor = "bg-red-600 text-white font-bold";
+                if(slot.type === "quest") badgeColor = "bg-yellow-500 text-gray-900 font-semibold";
+                if(slot.type === "center") badgeColor = "bg-blue-600 text-white";
+                if(slot.type === "wild") badgeColor = "bg-green-700 text-green-100";
+
+                const row = `
+                    <tr class="hover:bg-gray-750 transition-colors" data-id="${slot.id}" data-type="${slot.type}">
+                        <td class="py-3.5 px-4 font-bold text-center text-yellow-400 bg-gray-850/50">${slot.id}</td>
+                        <td class="py-3.5 px-4"><span class="px-2.5 py-1 text-xs rounded ${badgeColor}">${slot.typeTxt}</span></td>
+                        <td class="py-3.5 px-6 text-gray-300 font-light">${slot.desc}</td>
+                        <td class="py-3.5 px-4 text-right font-medium text-emerald-400">${slot.reward}</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        // 3. ระบบเสิร์ชหาช่องด้วยตัวเลข
+        function searchSlot() {
+            const keyword = document.getElementById("searchBox").value;
+            if(!keyword) {
+                renderTable(slotData); // ถ้าช่องค้นหาว่าง ให้โชว์ทั้งหมดตามเดิม
+                return;
+            }
+            const filtered = slotData.filter(slot => slot.id == keyword);
+            renderTable(filtered);
+        }
+
+        // 4. ระบบกดปุ่มกรองประเภทช่อง
+        function filterType(type) {
+            document.getElementById("searchBox").value = ""; // ล้างค่าในช่องค้นหาก่อนกรอง
+            if(type === "all") {
+                renderTable(slotData);
+            } else {
+                const filtered = slotData.filter(slot => slot.type === type);
+                renderTable(filtered);
+            }
+        }
+
+        // รันคำสั่งให้แสดงตารางทันทีเมื่อเปิดหน้าเว็บครั้งแรก
+        renderTable(slotData);
+    </script>
+</body>
+</html>
